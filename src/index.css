@@ -161,6 +161,8 @@ pre,
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .print-surface {
     background: #ffffff !important;
@@ -170,5 +172,18 @@ pre,
   }
   .print-muted {
     color: #475569 !important;
+  }
+  section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 1.5rem;
+  }
+  article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  a {
+    text-decoration: underline;
+    color: #0284c7 !important;
   }
 }

@@ -187,11 +187,179 @@ export function ResultsDashboard({
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={async (e) => {
+              e.preventDefault();
+              try {
+                const { jsPDF } = await import('jspdf');
+                const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const margin = 40;
+                const maxLineWidth = pageWidth - margin * 2;
+                let cursorY = 50;
+
+                const checkPageBreak = (neededHeight: number) => {
+                  if (cursorY + neededHeight > doc.internal.pageSize.getHeight() - 40) {
+                    doc.addPage();
+                    cursorY = 50;
+                  }
+                };
+
+                // Title & Metadata
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.setTextColor(15, 23, 42); // slate-900
+                doc.text('RedFlag AI — Forensic Analysis Report', margin, cursorY);
+                cursorY += 24;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(71, 85, 105); // slate-600
+                doc.text(`Report ID: ${result.id}  |  Category: ${result.category}  |  Model: ${result.model}`, margin, cursorY);
+                cursorY += 16;
+                doc.text(`Analyzed At: new Date(result.analyzedAt).toUTCString()`, margin, cursorY);
+                cursorY += 24;
+
+                // Risk Score Box
+                checkPageBreak(60);
+                doc.setFillColor(241, 245, 249); // slate-100
+                doc.roundedRect(margin, cursorY, maxLineWidth, 50, 4, 4, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(15, 23, 42);
+                doc.text(`Risk Level: ${result.risk.level.toUpperCase()} (Score: ${result.risk.score}/100)`, margin + 15, cursorY + 22);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(71, 85, 105);
+                doc.text(result.risk.reason, margin + 15, cursorY + 38, { maxWidth: maxLineWidth - 30 });
+                cursorY += 70;
+
+                // Summary
+                checkPageBreak(50);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(13);
+                doc.setTextColor(15, 23, 42);
+                doc.text('Executive Summary', margin, cursorY);
+                cursorY += 18;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(30, 41, 59);
+                const summaryLines = doc.splitTextToSize(result.summary, maxLineWidth);
+                doc.text(summaryLines, margin, cursorY);
+                cursorY += summaryLines.length * 14 + 16;
+
+                // Suspicious Indicators (Findings)
+                if (result.findings.length > 0) {
+                  checkPageBreak(40);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(13);
+                  doc.setTextColor(15, 23, 42);
+                  doc.text(`Suspicious Indicators (${result.findings.length})`, margin, cursorY);
+                  cursorY += 18;
+
+                  for (const f of result.findings) {
+                    checkPageBreak(80);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(11);
+                    doc.setTextColor(185, 28, 28); // red-700
+                    doc.text(`[${f.id}] ${f.title} (${f.severity.toUpperCase()}, +${f.appliedPoints} pts)`, margin, cursorY);
+                    cursorY += 14;
+
+                    doc.setFont('helvetica', 'italic');
+                    doc.setFontSize(9);
+                    doc.setTextColor(71, 85, 105);
+                    doc.text(`Supporting Quote: "${f.excerpt}"`, margin + 10, cursorY, { maxWidth: maxLineWidth - 10 });
+                    cursorY += 14;
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(30, 41, 59);
+                    const expLines = doc.splitTextToSize(`Explanation: ${f.explanation}`, maxLineWidth - 10);
+                    doc.text(expLines, margin + 10, cursorY);
+                    cursorY += expLines.length * 13 + 4;
+
+                    const actLines = doc.splitTextToSize(`Recommended Action: ${f.recommendedAction}`, maxLineWidth - 10);
+                    doc.text(actLines, margin + 10, cursorY);
+                    cursorY += actLines.length * 13 + 12;
+                  }
+                }
+
+                // Observed Evidence
+                if (result.observedEvidence.length > 0) {
+                  checkPageBreak(40);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(13);
+                  doc.setTextColor(15, 23, 42);
+                  doc.text(`Observed Evidence (${result.observedEvidence.length})`, margin, cursorY);
+                  cursorY += 18;
+
+                  for (const o of result.observedEvidence) {
+                    checkPageBreak(40);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(10);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(`[${o.id}] Category: ${o.category}`, margin, cursorY);
+                    cursorY += 14;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(30, 41, 59);
+                    const factLines = doc.splitTextToSize(`Fact: ${o.fact}`, maxLineWidth - 10);
+                    doc.text(factLines, margin + 10, cursorY);
+                    cursorY += factLines.length * 13 + 8;
+                  }
+                }
+
+                // Embedded URLs
+                if (result.embeddedUrls.length > 0) {
+                  checkPageBreak(40);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(13);
+                  doc.setTextColor(15, 23, 42);
+                  doc.text(`Embedded URL Intelligence (${result.embeddedUrls.length})`, margin, cursorY);
+                  cursorY += 18;
+
+                  for (const u of result.embeddedUrls) {
+                    checkPageBreak(30);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(30, 41, 59);
+                    const urlText = `• ${u.url} (Hostname: ${u.hostname || 'N/A'} — Risk: ${u.riskLevel.toUpperCase()} ${u.riskScore}/100)`;
+                    const urlLines = doc.splitTextToSize(urlText, maxLineWidth);
+                    doc.text(urlLines, margin, cursorY);
+                    cursorY += urlLines.length * 13 + 6;
+                  }
+                }
+
+                // Recommended Actions
+                if (result.recommendedActions.length > 0) {
+                  checkPageBreak(40);
+                  doc.setFont('helvetica', 'bold');
+                  doc.setFontSize(13);
+                  doc.setTextColor(15, 23, 42);
+                  doc.text('Recommended Next Steps', margin, cursorY);
+                  cursorY += 18;
+
+                  for (const action of result.recommendedActions) {
+                    checkPageBreak(25);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(30, 41, 59);
+                    const actLines = doc.splitTextToSize(`• ${action}`, maxLineWidth);
+                    doc.text(actLines, margin, cursorY);
+                    cursorY += actLines.length * 13 + 4;
+                  }
+                }
+
+                // Save PDF
+                doc.save(`RedFlag-AI-Report-${result.id}.pdf`);
+              } catch (err) {
+                console.error('PDF generation failed:', err);
+                alert('Failed to generate PDF. Please use Copy Report instead.');
+              }
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E2D4A] bg-[#0D1422] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-[#2E436A] hover:text-white cursor-pointer"
           >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.results.printReport}</span>
+            <FileText className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+            <span>{t.results.downloadPdf || 'Download PDF'}</span>
           </button>
         </div>
       </div>

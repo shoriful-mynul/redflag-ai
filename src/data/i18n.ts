@@ -66,6 +66,8 @@ export interface Translations {
     copyReport: string;
     copied: string;
     printReport: string;
+    downloadPdf: string;
+    downloadingPdf: string;
     copyQuote: string;
     reportId: string;
     category: string;
@@ -320,6 +322,8 @@ const en: Translations = {
     copyReport: 'Copy Report',
     copied: 'Copied',
     printReport: 'Print Report',
+    downloadPdf: 'Download PDF Report',
+    downloadingPdf: 'Generating PDF...',
     copyQuote: 'Copy quote',
     reportId: 'Report ID',
     category: 'Category',
@@ -602,6 +606,8 @@ const bn: Translations = {
     copyReport: 'রিপোর্ট কপি করুন',
     copied: 'কপি হয়েছে',
     printReport: 'প্রিন্ট করুন',
+    downloadPdf: 'PDF ডাউনলোড করুন',
+    downloadingPdf: 'PDF তৈরি হচ্ছে...',
     copyQuote: 'উদ্ধৃতি কপি করুন',
     reportId: 'রিপোর্ট আইডি',
     category: 'ধরন',
@@ -884,6 +890,8 @@ const ur: Translations = {
     copyReport: 'رپورٹ کاپی کریں',
     copied: 'کاپی ہو گیا',
     printReport: 'پرنٹ کریں',
+    downloadPdf: 'PDF رپورٹ ڈاؤن لوڈ کریں',
+    downloadingPdf: 'PDF تیار ہو رہی ہے...',
     copyQuote: 'اقتباس کاپی کریں',
     reportId: 'رپورٹ آئی ڈی',
     category: 'قسم',
