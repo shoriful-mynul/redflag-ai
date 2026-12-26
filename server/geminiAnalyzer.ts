@@ -16,7 +16,8 @@ import {
   type ValidatedExtractionBundle,
 } from './validator.ts';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-helium';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite';
+export const FALLBACK_GEMINI_MODEL = 'gemini-helium';
 export const GEMINI_TIMEOUT_MS = 60_000;
 
 export type PipelineErrorCode =

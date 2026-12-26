@@ -2150,7 +2150,7 @@ function validateAndGroundModelResponse(params) {
 }
 
 // server/geminiAnalyzer.ts
-var DEFAULT_GEMINI_MODEL = "gemini-helium";
+var DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite";
 var GEMINI_TIMEOUT_MS = 6e4;
 var AnalysisPipelineError = class extends Error {
   constructor(code, message, retryAfterMs) {

@@ -86,7 +86,7 @@ See `.env.example` for the full documented template:
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `GEMINI_API_KEY` | Yes (for `/api/analyze`) | — | Server-side Gemini API key. Never exposed to the browser. |
-| `GEMINI_MODEL` | No | `gemini-helium` | Gemini model identifier used by the Interactions API. |
+| `GEMINI_MODEL` | No | `gemini-3.1-flash-lite` | Gemini model identifier used by the Interactions API (e.g. `gemini-helium` as fallback override). |
 | `PORT` | No | `3000` | Port bound by the Express server (`0.0.0.0`). |
 | `NODE_ENV` | No | — | Set to `production` to serve `dist/` static files and default `trust proxy` to `1`. |
 | `TRUST_PROXY` | No | `1` in prod / `false` in dev | Safe Express `trust proxy` setting (`false`, hop count like `1`, or explicit proxy/CIDR list). |
