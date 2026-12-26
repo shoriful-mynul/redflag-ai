@@ -113,7 +113,8 @@ var SERVER_ERROR_MESSAGES = {
     SERVER_BUSY: "The analysis service is currently handling too many simultaneous requests. Please retry in a few seconds.",
     MISSING_API_KEY: "GEMINI_API_KEY is not configured on the server.",
     UPSTREAM_AUTH: "The server API key was rejected or lacks permission.",
-    UPSTREAM_RATE_LIMIT: "The AI service is temporarily rate-limited. Please retry shortly.",
+    UPSTREAM_RATE_LIMIT: "The AI service is temporarily rate-limited. Please wait a moment and retry.",
+    UPSTREAM_QUOTA_EXHAUSTED: "The server has reached its Gemini API usage quota (for example, the Free Tier daily request limit). Please try again after the quota resets or update the API tier. URL Check remains fully available.",
     UPSTREAM_TIMEOUT: "Analysis timed out while waiting for the AI service. Please try again.",
     UPSTREAM_MODEL_ERROR: "The AI analysis service encountered an error. Please retry shortly.",
     INVALID_MODEL_JSON: "The AI returned an invalid non-JSON response. Please retry.",
@@ -130,7 +131,8 @@ var SERVER_ERROR_MESSAGES = {
     SERVER_BUSY: "\u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09B8\u09C7\u09AC\u09BE\u099F\u09BF \u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8\u09C7 \u098F\u0995\u09B8\u09BE\u09A5\u09C7 \u0985\u09A8\u09C7\u0995\u0997\u09C1\u09B2\u09CB \u0985\u09A8\u09C1\u09B0\u09CB\u09A7 \u09AA\u09CD\u09B0\u0995\u09CD\u09B0\u09BF\u09AF\u09BC\u09BE \u0995\u09B0\u099B\u09C7\u0964 \u0995\u09AF\u09BC\u09C7\u0995 \u09B8\u09C7\u0995\u09C7\u09A8\u09CD\u09A1 \u09AA\u09B0 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964",
     MISSING_API_KEY: "\u09B8\u09BE\u09B0\u09CD\u09AD\u09BE\u09B0\u09C7 GEMINI_API_KEY \u0995\u09A8\u09AB\u09BF\u0997\u09BE\u09B0 \u0995\u09B0\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF\u0964",
     UPSTREAM_AUTH: "\u09B8\u09BE\u09B0\u09CD\u09AD\u09BE\u09B0\u09C7\u09B0 API \u0995\u09C0 \u09AA\u09CD\u09B0\u09A4\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE\u09A4 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7 \u0985\u09A5\u09AC\u09BE \u09AA\u09CD\u09B0\u09AF\u09BC\u09CB\u099C\u09A8\u09C0\u09AF\u09BC \u0985\u09A8\u09C1\u09AE\u09A4\u09BF \u09A8\u09C7\u0987\u0964",
-    UPSTREAM_RATE_LIMIT: "AI \u09B8\u09C7\u09AC\u09BE \u09B8\u09BE\u09AE\u09AF\u09BC\u09BF\u0995\u09AD\u09BE\u09AC\u09C7 \u09B8\u09C0\u09AE\u09BF\u09A4 \u0986\u099B\u09C7\u0964 \u0995\u09BF\u099B\u09C1\u0995\u09CD\u09B7\u09A3 \u09AA\u09B0 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964",
+    UPSTREAM_RATE_LIMIT: "AI \u09B8\u09C7\u09AC\u09BE \u09B8\u09BE\u09AE\u09AF\u09BC\u09BF\u0995\u09AD\u09BE\u09AC\u09C7 \u09B8\u09C0\u09AE\u09BF\u09A4 \u0986\u099B\u09C7\u0964 \u0995\u09BF\u099B\u09C1\u0995\u09CD\u09B7\u09A3 \u0985\u09AA\u09C7\u0995\u09CD\u09B7\u09BE \u0995\u09B0\u09C7 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964",
+    UPSTREAM_QUOTA_EXHAUSTED: "\u09B8\u09BE\u09B0\u09CD\u09AD\u09BE\u09B0\u09C7\u09B0 Gemini API \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0\u09C7\u09B0 \u0995\u09CB\u099F\u09BE (\u09AF\u09C7\u09AE\u09A8 \u09AB\u09CD\u09B0\u09BF \u099F\u09BF\u09AF\u09BC\u09BE\u09B0\u09C7\u09B0 \u09A6\u09C8\u09A8\u09BF\u0995 \u09B8\u09C0\u09AE\u09BE) \u09B6\u09C7\u09B7 \u09B9\u09AF\u09BC\u09C7 \u0997\u09C7\u099B\u09C7\u0964 \u0995\u09CB\u099F\u09BE \u09B0\u09BF\u09B8\u09C7\u099F \u09B9\u0993\u09AF\u09BC\u09BE\u09B0 \u09AA\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8 \u0985\u09A5\u09AC\u09BE API \u099F\u09BF\u09AF\u09BC\u09BE\u09B0 \u0986\u09AA\u0997\u09CD\u09B0\u09C7\u09A1 \u0995\u09B0\u09C1\u09A8\u0964 URL \u09AF\u09BE\u099A\u09BE\u0987 \u099F\u09C1\u09B2\u099F\u09BF \u09B8\u099A\u09B2 \u0986\u099B\u09C7\u0964",
     UPSTREAM_TIMEOUT: "AI \u09B8\u09C7\u09AC\u09BE\u09B0 \u0989\u09A4\u09CD\u09A4\u09B0\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u0985\u09AA\u09C7\u0995\u09CD\u09B7\u09BE \u0995\u09B0\u09BE\u09B0 \u09B8\u09AE\u09AF\u09BC \u09B6\u09C7\u09B7 \u09B9\u09AF\u09BC\u09C7 \u0997\u09C7\u099B\u09C7\u0964 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964",
     UPSTREAM_MODEL_ERROR: "AI \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09B8\u09C7\u09AC\u09BE\u09AF\u09BC \u098F\u0995\u099F\u09BF \u09A4\u09CD\u09B0\u09C1\u099F\u09BF \u0998\u099F\u09C7\u099B\u09C7\u0964 \u0995\u09BF\u099B\u09C1\u0995\u09CD\u09B7\u09A3 \u09AA\u09B0 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964",
     INVALID_MODEL_JSON: "AI \u09AC\u09C8\u09A7 JSON \u0989\u09A4\u09CD\u09A4\u09B0 \u09A6\u09C7\u09AF\u09BC\u09A8\u09BF\u0964 \u0985\u09A8\u09C1\u0997\u09CD\u09B0\u09B9 \u0995\u09B0\u09C7 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964",
@@ -147,7 +149,8 @@ var SERVER_ERROR_MESSAGES = {
     SERVER_BUSY: "\u062A\u062C\u0632\u06CC\u06C1 \u0633\u0631\u0648\u0633 \u0627\u0633 \u0648\u0642\u062A \u0628\u06CC\u06A9 \u0648\u0642\u062A \u0628\u06C1\u062A \u0633\u06CC \u062F\u0631\u062E\u0648\u0627\u0633\u062A\u06CC\u06BA \u0633\u0646\u0628\u06BE\u0627\u0644 \u0631\u06C1\u06CC \u06C1\u06D2\u06D4 \u0686\u0646\u062F \u0633\u06CC\u06A9\u0646\u0688 \u0628\u0639\u062F \u062F\u0648\u0628\u0627\u0631\u06C1 \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA\u06D4",
     MISSING_API_KEY: "\u0633\u0631\u0648\u0631 \u067E\u0631 GEMINI_API_KEY \u062A\u0631\u062A\u06CC\u0628 \u0646\u06C1\u06CC\u06BA \u062F\u06CC \u06AF\u0626\u06CC \u06C1\u06D2\u06D4",
     UPSTREAM_AUTH: "\u0633\u0631\u0648\u0631 \u06A9\u06CC API \u06A9\u0644\u06CC\u062F \u0645\u0633\u062A\u0631\u062F \u06A9\u0631 \u062F\u06CC \u06AF\u0626\u06CC \u06CC\u0627 \u0627\u0633\u06D2 \u0627\u062C\u0627\u0632\u062A \u0646\u06C1\u06CC\u06BA \u06C1\u06D2\u06D4",
-    UPSTREAM_RATE_LIMIT: "AI \u0633\u0631\u0648\u0633 \u0639\u0627\u0631\u0636\u06CC \u0637\u0648\u0631 \u067E\u0631 \u0645\u0635\u0631\u0648\u0641 \u06C1\u06D2\u06D4 \u062A\u06BE\u0648\u0691\u06CC \u062F\u06CC\u0631 \u0628\u0639\u062F \u062F\u0648\u0628\u0627\u0631\u06C1 \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA\u06D4",
+    UPSTREAM_RATE_LIMIT: "AI \u0633\u0631\u0648\u0633 \u0639\u0627\u0631\u0636\u06CC \u0637\u0648\u0631 \u067E\u0631 \u0645\u062D\u062F\u0648\u062F \u06C1\u06D2\u06D4 \u062A\u06BE\u0648\u0691\u06CC \u062F\u06CC\u0631 \u0627\u0646\u062A\u0638\u0627\u0631 \u06A9\u0631 \u06A9\u06D2 \u062F\u0648\u0628\u0627\u0631\u06C1 \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA\u06D4",
+    UPSTREAM_QUOTA_EXHAUSTED: "\u0633\u0631\u0648\u0631 \u06A9\u0627 Gemini API \u0627\u0633\u062A\u0639\u0645\u0627\u0644 \u06A9\u0648\u0679\u06C1 (\u0645\u062B\u0644\u0627\u064B \u0641\u0631\u06CC \u0679\u06CC\u0626\u0631 \u06A9\u06CC \u06CC\u0648\u0645\u06CC\u06C1 \u062D\u062F) \u0645\u06A9\u0645\u0644 \u06C1\u0648 \u06AF\u06CC\u0627 \u06C1\u06D2\u06D4 \u06A9\u0648\u0679\u06C1 \u0631\u06CC \u0633\u06CC\u0679 \u06C1\u0648\u0646\u06D2 \u06A9\u06D2 \u0628\u0639\u062F \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA \u06CC\u0627 API \u0679\u06CC\u0626\u0631 \u0627\u067E \u06AF\u0631\u06CC\u0688 \u06A9\u0631\u06CC\u06BA\u06D4 URL \u0686\u06CC\u06A9 \u0679\u0648\u0644 \u0645\u06A9\u0645\u0644 \u0641\u0639\u0627\u0644 \u06C1\u06D2\u06D4",
     UPSTREAM_TIMEOUT: "AI \u0633\u0631\u0648\u0633 \u06A9\u06D2 \u062C\u0648\u0627\u0628 \u06A9\u0627 \u0648\u0642\u062A \u062E\u062A\u0645 \u06C1\u0648 \u06AF\u06CC\u0627\u06D4 \u0628\u0631\u0627\u06C1\u0650 \u06A9\u0631\u0645 \u062F\u0648\u0628\u0627\u0631\u06C1 \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA\u06D4",
     UPSTREAM_MODEL_ERROR: "AI \u062A\u062C\u0632\u06CC\u06C1 \u0633\u0631\u0648\u0633 \u0645\u06CC\u06BA \u062E\u0631\u0627\u0628\u06CC \u0622\u0626\u06CC \u06C1\u06D2\u06D4 \u0628\u0631\u0627\u06C1\u0650 \u06A9\u0631\u0645 \u062F\u0648\u0628\u0627\u0631\u06C1 \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA\u06D4",
     INVALID_MODEL_JSON: "AI \u0646\u06D2 \u062F\u0631\u0633\u062A JSON \u062C\u0648\u0627\u0628 \u0646\u06C1\u06CC\u06BA \u062F\u06CC\u0627\u06D4 \u0628\u0631\u0627\u06C1\u0650 \u06A9\u0631\u0645 \u062F\u0648\u0628\u0627\u0631\u06C1 \u06A9\u0648\u0634\u0634 \u06A9\u0631\u06CC\u06BA\u06D4",
@@ -1758,10 +1761,11 @@ function extractUrlsFromText(text, maxUrls = 5) {
 
 // server/validator.ts
 var ModelValidationError = class extends Error {
-  constructor(code, message) {
+  constructor(code, message, issues = []) {
     super(message);
     this.name = "ModelValidationError";
     this.code = code;
+    this.issues = issues;
   }
 };
 var PLACEHOLDER_EXCERPT_RE = /^(n\/?a|none|not applicable|unknown|sample|example|quote here|excerpt here|\.\.\.+|-+|—+)$/i;
@@ -1925,14 +1929,42 @@ function parseStrictModelJson(rawText) {
   }
   return parsed;
 }
+function stripEmptyOptionalFields(parsed) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return parsed;
+  }
+  const obj = { ...parsed };
+  if (obj.promptInjectionDetected === null) {
+    delete obj.promptInjectionDetected;
+  }
+  if (obj.promptInjectionExcerpt === null || typeof obj.promptInjectionExcerpt === "string" && obj.promptInjectionExcerpt.trim() === "") {
+    delete obj.promptInjectionExcerpt;
+  }
+  if (Array.isArray(obj.unverifiedClaims)) {
+    obj.unverifiedClaims = obj.unverifiedClaims.map((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+      const copy = { ...entry };
+      if (copy.excerpt === null || typeof copy.excerpt === "string" && copy.excerpt.trim() === "") {
+        delete copy.excerpt;
+      }
+      return copy;
+    });
+  }
+  return obj;
+}
 function validateExtractionSchema(parsed) {
-  const result = GeminiExtractionSchema.safeParse(parsed);
+  const normalized = stripEmptyOptionalFields(parsed);
+  const result = GeminiExtractionSchema.safeParse(normalized);
   if (!result.success) {
-    const issuePath = result.error.issues[0]?.path.join(".") || "root";
-    const issueMsg = result.error.issues[0]?.message || "Schema validation failed";
+    const safeIssues = result.error.issues.slice(0, 8).map((issue) => ({
+      path: issue.path.join(".") || "root",
+      code: issue.code
+    }));
+    const summary = safeIssues.map((i) => `${i.path}:${i.code}`).join(", ");
     throw new ModelValidationError(
       "INVALID_MODEL_SCHEMA",
-      `Invalid model schema at ${issuePath}: ${issueMsg}`
+      `Invalid model schema (${summary})`,
+      safeIssues
     );
   }
   return result.data;
@@ -2121,10 +2153,11 @@ function validateAndGroundModelResponse(params) {
 var DEFAULT_GEMINI_MODEL = "gemini-helium";
 var GEMINI_TIMEOUT_MS = 6e4;
 var AnalysisPipelineError = class extends Error {
-  constructor(code, message) {
+  constructor(code, message, retryAfterMs) {
     super(message);
     this.name = "AnalysisPipelineError";
     this.code = code;
+    this.retryAfterMs = retryAfterMs;
   }
 };
 var LANGUAGE_LABELS = {
@@ -2145,11 +2178,11 @@ var EXTRACTION_JSON_SCHEMA = {
   properties: {
     summary: {
       type: "string",
-      description: "Concise neutral executive summary in the requested explanation language."
+      description: "Concise neutral executive summary (10\u2013800 chars) in the requested explanation language."
     },
     observedEvidence: {
       type: "array",
-      description: "Objective verifiable facts present verbatim in the submission.",
+      description: "Objective verifiable facts present verbatim in the submission (max 20 items).",
       items: {
         type: "object",
         additionalProperties: false,
@@ -2170,11 +2203,11 @@ var EXTRACTION_JSON_SCHEMA = {
           },
           excerpt: {
             type: "string",
-            description: "Exact verbatim quote copied from the submitted text WITHOUT translating it."
+            description: "Exact verbatim quote (3\u2013380 chars) copied from the submitted text WITHOUT translating it."
           },
           fact: {
             type: "string",
-            description: "Purely objective observation describing what appears in the excerpt."
+            description: "Purely objective observation (5\u2013380 chars) describing what appears in the excerpt."
           }
         },
         required: ["category", "excerpt", "fact"]
@@ -2182,12 +2215,12 @@ var EXTRACTION_JSON_SCHEMA = {
     },
     findings: {
       type: "array",
-      description: "Only evidence-backed suspicious indicators. Return empty array if none are supported.",
+      description: "Only quote-grounded suspicious indicators (max 18 items). Return [] when none are supported.",
       items: {
         type: "object",
         additionalProperties: false,
         properties: {
-          title: { type: "string" },
+          title: { type: "string", description: "Short title (3\u2013110 chars)." },
           indicatorType: {
             type: "string",
             enum: [
@@ -2210,11 +2243,11 @@ var EXTRACTION_JSON_SCHEMA = {
           },
           excerpt: {
             type: "string",
-            description: "Exact verbatim substring copied directly from the submitted text in its ORIGINAL language."
+            description: "Exact verbatim substring (3\u2013380 chars) copied directly from the submitted text in its ORIGINAL language."
           },
-          explanation: { type: "string" },
-          whyItMatters: { type: "string" },
-          recommendedAction: { type: "string" }
+          explanation: { type: "string", description: "Clear explanation (8\u2013650 chars)." },
+          whyItMatters: { type: "string", description: "Impact explanation (8\u2013450 chars)." },
+          recommendedAction: { type: "string", description: "Actionable advice (5\u2013380 chars)." }
         },
         required: [
           "title",
@@ -2229,35 +2262,43 @@ var EXTRACTION_JSON_SCHEMA = {
     },
     unverifiedClaims: {
       type: "array",
+      description: "Up to 12 claims that cannot be confirmed from the text alone. Omit excerpt if not quoted.",
       items: {
         type: "object",
         additionalProperties: false,
         properties: {
-          claim: { type: "string" },
-          reason: { type: "string" },
-          excerpt: { type: "string" }
+          claim: { type: "string", description: "5\u2013380 chars." },
+          reason: { type: "string", description: "5\u2013380 chars." },
+          excerpt: { type: "string", description: "Optional exact verbatim quote (3\u2013380 chars); omit field if absent." }
         },
         required: ["claim", "reason"]
       }
     },
     missingInformation: {
       type: "array",
+      description: "Up to 12 missing context items (each 4\u2013280 chars).",
       items: { type: "string" }
     },
     legitimateSignals: {
       type: "array",
+      description: "Up to 12 positive or neutral signals (each 4\u2013280 chars).",
       items: { type: "string" }
     },
     recommendedActions: {
       type: "array",
+      description: "Up to 12 concise next steps (each 5\u2013320 chars).",
       items: { type: "string" }
     },
     analysisLimitations: {
       type: "array",
+      description: "Up to 10 limitations (each 5\u2013320 chars).",
       items: { type: "string" }
     },
     promptInjectionDetected: { type: "boolean" },
-    promptInjectionExcerpt: { type: "string" }
+    promptInjectionExcerpt: {
+      type: "string",
+      description: "Omit completely unless promptInjectionDetected is true (3\u2013380 chars verbatim)."
+    }
   },
   required: [
     "summary",
@@ -2298,6 +2339,7 @@ function buildSystemInstruction(language, category) {
     "- Distinguish legitimate communications (official university domains, transparent timelines, verifiable portals, clear fee policies with no secrecy or pressure, no password/OTP requests) by recording those positive cues in legitimateSignals and returning findings: [] when no suspicious indicators exist.",
     "- Record missing context (e.g. missing sender address, unverified accreditation, absent official portal URL) in missingInformation without treating missing info as proof of fraud.",
     "- Remember: matching an exact quote proves the text appeared in the message, NOT that your interpretation is an independently verified fact. Keep tone calibrated and cautious.",
+    "- Keep responses strictly within field length limits (excerpts <= 380 chars, summary <= 800 chars, explanations <= 650 chars, bullets <= 280 chars). Omit optional fields like promptInjectionExcerpt instead of sending empty strings or null.",
     "- Keep responses concise, structured, and accessible to non-technical students and job seekers.",
     "",
     "INDICATORS TO CHECK:",
@@ -2327,25 +2369,78 @@ function withTimeout(promise, timeoutMs) {
     if (timer) clearTimeout(timer);
   });
 }
+function extractRetryAfterMs(error) {
+  if (!error || typeof error !== "object") return void 0;
+  const maybeHeaders = error.headers ?? error.response?.headers;
+  let rawHeader;
+  if (maybeHeaders && typeof maybeHeaders === "object") {
+    if ("get" in maybeHeaders && typeof maybeHeaders.get === "function") {
+      rawHeader = maybeHeaders.get("retry-after");
+    } else {
+      const record = maybeHeaders;
+      const val = record["retry-after"] ?? record["Retry-After"];
+      if (typeof val === "string" || typeof val === "number") {
+        rawHeader = String(val);
+      }
+    }
+  }
+  if (!rawHeader) return void 0;
+  const trimmed = rawHeader.trim();
+  if (/^\d+(\.\d+)?$/.test(trimmed)) {
+    const ms = Math.round(Number(trimmed) * 1e3);
+    return Number.isFinite(ms) && ms > 0 ? ms : void 0;
+  }
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    const delta = dateMs - Date.now();
+    return delta > 0 ? delta : void 0;
+  }
+  return void 0;
+}
+function computeRetryDelayMs(attempt, retryAfterMs, randomFn = Math.random) {
+  const MAX_WAIT_MS = 5e3;
+  if (retryAfterMs !== void 0 && retryAfterMs > 0) {
+    return Math.min(MAX_WAIT_MS, retryAfterMs);
+  }
+  const base = Math.min(MAX_WAIT_MS, 750 * Math.pow(2, Math.max(0, attempt - 1)));
+  const jitter = Math.round(randomFn() * 350);
+  return Math.min(MAX_WAIT_MS, base + jitter);
+}
 function classifyUpstreamError(error) {
   if (error instanceof AnalysisPipelineError) return error;
   const msg = error instanceof Error ? error.message : String(error);
   const name = error instanceof Error ? error.name : "";
   const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : void 0;
+  const retryAfterMs = extractRetryAfterMs(error);
   if (status === 401 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
     return new AnalysisPipelineError("UPSTREAM_AUTH", "Gemini API key rejected.");
   }
-  if (status === 429 || /RESOURCE_EXHAUSTED|rate limit|quota/i.test(msg)) {
-    return new AnalysisPipelineError("UPSTREAM_RATE_LIMIT", "Gemini rate limit reached.");
+  if (status === 429 || name === "RateLimitError" || /RESOURCE_EXHAUSTED|rate limit|quota/i.test(msg)) {
+    const isQuotaExhausted = /requests?\s+per\s+day|per[\s_-]*day|daily\s+(?:limit|quota)|RPD|billing|upgrade your tier|free\s*tier.*day/i.test(
+      msg
+    ) || retryAfterMs !== void 0 && retryAfterMs > 6e4;
+    if (isQuotaExhausted) {
+      return new AnalysisPipelineError(
+        "UPSTREAM_QUOTA_EXHAUSTED",
+        "Gemini daily/tier quota exhausted.",
+        retryAfterMs
+      );
+    }
+    return new AnalysisPipelineError(
+      "UPSTREAM_RATE_LIMIT",
+      "Gemini temporarily rate-limited.",
+      retryAfterMs
+    );
   }
   if (name === "APIConnectionTimeoutError" || name === "RequestTimeoutError" || name === "TimeoutError" || /timeout|timed out|abort/i.test(msg)) {
     return new AnalysisPipelineError("UPSTREAM_TIMEOUT", "Gemini request timed out.");
   }
   return new AnalysisPipelineError("UPSTREAM_MODEL_ERROR", "Gemini upstream request failed.");
 }
-function isTransientError(err) {
+function isRetryableUpstreamError(err) {
   if (err instanceof AnalysisPipelineError) {
-    return err.code === "UPSTREAM_RATE_LIMIT";
+    if (err.code !== "UPSTREAM_RATE_LIMIT") return false;
+    return err.retryAfterMs === void 0 || err.retryAfterMs <= 1e4;
   }
   const status = typeof err === "object" && err !== null && "status" in err ? Number(err.status) : void 0;
   return status === 429 || status === 502 || status === 503 || status === 504;
@@ -2372,17 +2467,20 @@ async function runIntelligencePipeline(opts) {
   const maxAttempts = opts.maxAttempts ?? 2;
   const guarded = guardUntrustedSubmission(opts.text);
   const systemInstruction = buildSystemInstruction(opts.language, opts.category);
-  let rawModelText;
-  if (opts.callModelOverride) {
-    rawModelText = await withTimeout(
-      opts.callModelOverride({
-        model,
-        systemInstruction,
-        framedInput: guarded.framedInput
-      }),
-      timeoutMs
-    );
-  } else {
+  const invokeModel = async (extraSystemNote) => {
+    const effectiveInstruction = extraSystemNote ? `${systemInstruction}
+
+${extraSystemNote}` : systemInstruction;
+    if (opts.callModelOverride) {
+      return withTimeout(
+        opts.callModelOverride({
+          model,
+          systemInstruction: effectiveInstruction,
+          framedInput: guarded.framedInput
+        }),
+        timeoutMs
+      );
+    }
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       throw new AnalysisPipelineError("MISSING_API_KEY", "GEMINI_API_KEY is not configured.");
@@ -2396,7 +2494,7 @@ async function runIntelligencePipeline(opts) {
             {
               model,
               input: guarded.framedInput,
-              system_instruction: systemInstruction,
+              system_instruction: effectiveInstruction,
               store: false,
               generation_config: {
                 thinking_level: "low"
@@ -2414,30 +2512,51 @@ async function runIntelligencePipeline(opts) {
           ),
           timeoutMs
         );
-        rawModelText = interaction.output_text;
-        lastError = void 0;
-        break;
+        return interaction.output_text;
       } catch (err) {
         const classified = classifyUpstreamError(err);
         lastError = classified;
-        if (attempt < maxAttempts && isTransientError(classified)) {
-          await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
+        if (attempt < maxAttempts && isRetryableUpstreamError(classified)) {
+          const waitMs = computeRetryDelayMs(attempt, classified.retryAfterMs);
+          await new Promise((resolve) => setTimeout(resolve, waitMs));
           continue;
         }
         throw classified;
       }
     }
-    if (lastError) {
-      throw classifyUpstreamError(lastError);
+    throw classifyUpstreamError(lastError);
+  };
+  let validated;
+  const maxSchemaAttempts = opts.maxAttempts !== void 0 ? Math.min(2, Math.max(1, opts.maxAttempts)) : 2;
+  let schemaHint;
+  for (let schemaAttempt = 1; schemaAttempt <= maxSchemaAttempts; schemaAttempt += 1) {
+    const rawModelText = await invokeModel(schemaHint);
+    try {
+      validated = validateAndGroundModelResponse({
+        rawModelText,
+        sourceText: guarded.cleanedText,
+        invisibleCharsStripped: guarded.strippedCount,
+        heuristicInjectionSignals: guarded.injectionSignals,
+        detectedScript: guarded.detectedScript
+      });
+      break;
+    } catch (err) {
+      if (err instanceof ModelValidationError && schemaAttempt < maxSchemaAttempts) {
+        const issueSummary = err.issues.length > 0 ? err.issues.map((i) => `${i.path} (${i.code})`).join(", ") : err.code;
+        schemaHint = [
+          "SCHEMA REPAIR INSTRUCTION:",
+          `Your previous response failed strict validation on: ${issueSummary}.`,
+          "Return a single strict JSON object matching every required key, allowed enum, and length limit.",
+          "Omit optional keys (such as promptInjectionExcerpt or unverifiedClaims[].excerpt) when unused. Return findings: [] if no suspicious indicators exist."
+        ].join(" ");
+        continue;
+      }
+      throw err;
     }
   }
-  const validated = validateAndGroundModelResponse({
-    rawModelText,
-    sourceText: guarded.cleanedText,
-    invisibleCharsStripped: guarded.strippedCount,
-    heuristicInjectionSignals: guarded.injectionSignals,
-    detectedScript: guarded.detectedScript
-  });
+  if (!validated) {
+    throw new ModelValidationError("INVALID_MODEL_SCHEMA", "Model validation failed.");
+  }
   const scored = calculateDeterministicRisk({
     sourceText: guarded.cleanedText,
     groundedFindings: validated.groundedFindings,
@@ -2728,7 +2847,8 @@ app.post("/api/analyze", analyzeRateMiddleware, async (req, res) => {
   } catch (err) {
     const durationMs = Date.now() - requestStartMs;
     if (err instanceof ModelValidationError) {
-      console.error(`[RedFlag API] analyze failed: ${err.code} (${durationMs}ms)`);
+      const issueDetail = err.issues.length > 0 ? ` [${err.issues.map((i) => `${i.path}:${i.code}`).join(", ")}]` : "";
+      console.error(`[RedFlag API] analyze failed: ${err.code}${issueDetail} (${durationMs}ms)`);
       res.status(502).json({
         error: getServerErrorMessage(parsed.data.language, err.code),
         errorCode: err.code
@@ -2740,9 +2860,13 @@ app.post("/api/analyze", analyzeRateMiddleware, async (req, res) => {
         MISSING_API_KEY: 503,
         UPSTREAM_AUTH: 502,
         UPSTREAM_RATE_LIMIT: 429,
+        UPSTREAM_QUOTA_EXHAUSTED: 429,
         UPSTREAM_TIMEOUT: 504,
         UPSTREAM_MODEL_ERROR: 502
       };
+      if (err.retryAfterMs && err.retryAfterMs > 0) {
+        res.setHeader("Retry-After", String(Math.ceil(err.retryAfterMs / 1e3)));
+      }
       console.error(`[RedFlag API] analyze failed: ${err.code} (${durationMs}ms)`);
       res.status(statusMap[err.code] ?? 502).json({
         error: getServerErrorMessage(parsed.data.language, err.code),

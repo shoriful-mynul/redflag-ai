@@ -37,6 +37,7 @@ export default function App() {
 
   const analyzeAbortRef = useRef<AbortController | null>(null);
   const analyzeSeqRef = useRef(0);
+  const analyzeInFlightRef = useRef(false);
 
   const t = I18N[language];
 
@@ -115,6 +116,9 @@ export default function App() {
   };
 
   const handleRunAnalysis = async () => {
+    // Synchronous guard prevents rapid double-clicks / double-Enter before React state updates
+    if (analyzeInFlightRef.current) return;
+
     const trimmed = text.trim();
     if (trimmed.length < 10) {
       setAnalysisError(t.workspace.minCharError);
@@ -131,6 +135,7 @@ export default function App() {
     const reqSeq = analyzeSeqRef.current + 1;
     analyzeSeqRef.current = reqSeq;
 
+    analyzeInFlightRef.current = true;
     setIsAnalyzing(true);
     setAnalysisError(null);
 
@@ -164,6 +169,7 @@ export default function App() {
       }
     } finally {
       if (analyzeSeqRef.current === reqSeq) {
+        analyzeInFlightRef.current = false;
         setIsAnalyzing(false);
       }
     }

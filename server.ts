@@ -163,9 +163,13 @@ app.post('/api/analyze', analyzeRateMiddleware, async (req, res) => {
     res.json(result);
   } catch (err) {
     const durationMs = Date.now() - requestStartMs;
-    // Log only operational error class/code and timing — never user-submitted text or secrets
+    // Log only operational error class/code, schema paths, and timing — never user-submitted text or secrets
     if (err instanceof ModelValidationError) {
-      console.error(`[RedFlag API] analyze failed: ${err.code} (${durationMs}ms)`);
+      const issueDetail =
+        err.issues.length > 0
+          ? ` [${err.issues.map((i) => `${i.path}:${i.code}`).join(', ')}]`
+          : '';
+      console.error(`[RedFlag API] analyze failed: ${err.code}${issueDetail} (${durationMs}ms)`);
       res.status(502).json({
         error: getServerErrorMessage(parsed.data.language, err.code),
         errorCode: err.code,
@@ -177,9 +181,13 @@ app.post('/api/analyze', analyzeRateMiddleware, async (req, res) => {
         MISSING_API_KEY: 503,
         UPSTREAM_AUTH: 502,
         UPSTREAM_RATE_LIMIT: 429,
+        UPSTREAM_QUOTA_EXHAUSTED: 429,
         UPSTREAM_TIMEOUT: 504,
         UPSTREAM_MODEL_ERROR: 502,
       };
+      if (err.retryAfterMs && err.retryAfterMs > 0) {
+        res.setHeader('Retry-After', String(Math.ceil(err.retryAfterMs / 1000)));
+      }
       console.error(`[RedFlag API] analyze failed: ${err.code} (${durationMs}ms)`);
       res.status(statusMap[err.code] ?? 502).json({
         error: getServerErrorMessage(parsed.data.language, err.code),

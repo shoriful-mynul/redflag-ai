@@ -13,12 +13,19 @@ import {
 
 export type ValidationErrorCode = 'INVALID_MODEL_JSON' | 'INVALID_MODEL_SCHEMA';
 
+export interface SafeSchemaIssue {
+  path: string;
+  code: string;
+}
+
 export class ModelValidationError extends Error {
   code: ValidationErrorCode;
-  constructor(code: ValidationErrorCode, message: string) {
+  issues: SafeSchemaIssue[];
+  constructor(code: ValidationErrorCode, message: string, issues: SafeSchemaIssue[] = []) {
     super(message);
     this.name = 'ModelValidationError';
     this.code = code;
+    this.issues = issues;
   }
 }
 
@@ -232,14 +239,55 @@ export function parseStrictModelJson(rawText: string | undefined | null): unknow
   return parsed;
 }
 
+/**
+ * Removes ONLY genuinely absent optional fields emitted as `null` or `""`
+ * by structured JSON generators, without weakening required fields, enums,
+ * or non-empty excerpt validation.
+ */
+function stripEmptyOptionalFields(parsed: unknown): unknown {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return parsed;
+  }
+  const obj = { ...(parsed as Record<string, unknown>) };
+
+  if (obj.promptInjectionDetected === null) {
+    delete obj.promptInjectionDetected;
+  }
+  if (
+    obj.promptInjectionExcerpt === null ||
+    (typeof obj.promptInjectionExcerpt === 'string' && obj.promptInjectionExcerpt.trim() === '')
+  ) {
+    delete obj.promptInjectionExcerpt;
+  }
+  if (Array.isArray(obj.unverifiedClaims)) {
+    obj.unverifiedClaims = obj.unverifiedClaims.map((entry) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return entry;
+      const copy = { ...(entry as Record<string, unknown>) };
+      if (
+        copy.excerpt === null ||
+        (typeof copy.excerpt === 'string' && copy.excerpt.trim() === '')
+      ) {
+        delete copy.excerpt;
+      }
+      return copy;
+    });
+  }
+  return obj;
+}
+
 export function validateExtractionSchema(parsed: unknown): GeminiExtraction {
-  const result = GeminiExtractionSchema.safeParse(parsed);
+  const normalized = stripEmptyOptionalFields(parsed);
+  const result = GeminiExtractionSchema.safeParse(normalized);
   if (!result.success) {
-    const issuePath = result.error.issues[0]?.path.join('.') || 'root';
-    const issueMsg = result.error.issues[0]?.message || 'Schema validation failed';
+    const safeIssues: SafeSchemaIssue[] = result.error.issues.slice(0, 8).map((issue) => ({
+      path: issue.path.join('.') || 'root',
+      code: issue.code,
+    }));
+    const summary = safeIssues.map((i) => `${i.path}:${i.code}`).join(', ');
     throw new ModelValidationError(
       'INVALID_MODEL_SCHEMA',
-      `Invalid model schema at ${issuePath}: ${issueMsg}`
+      `Invalid model schema (${summary})`,
+      safeIssues
     );
   }
   return result.data;

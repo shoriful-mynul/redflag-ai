@@ -11,6 +11,7 @@ export type ServerErrorCode =
   | 'MISSING_API_KEY'
   | 'UPSTREAM_AUTH'
   | 'UPSTREAM_RATE_LIMIT'
+  | 'UPSTREAM_QUOTA_EXHAUSTED'
   | 'UPSTREAM_TIMEOUT'
   | 'UPSTREAM_MODEL_ERROR'
   | 'INVALID_MODEL_JSON'
@@ -28,7 +29,9 @@ export const SERVER_ERROR_MESSAGES: Record<Language, Record<ServerErrorCode, str
     SERVER_BUSY: 'The analysis service is currently handling too many simultaneous requests. Please retry in a few seconds.',
     MISSING_API_KEY: 'GEMINI_API_KEY is not configured on the server.',
     UPSTREAM_AUTH: 'The server API key was rejected or lacks permission.',
-    UPSTREAM_RATE_LIMIT: 'The AI service is temporarily rate-limited. Please retry shortly.',
+    UPSTREAM_RATE_LIMIT: 'The AI service is temporarily rate-limited. Please wait a moment and retry.',
+    UPSTREAM_QUOTA_EXHAUSTED:
+      'The server has reached its Gemini API usage quota (for example, the Free Tier daily request limit). Please try again after the quota resets or update the API tier. URL Check remains fully available.',
     UPSTREAM_TIMEOUT: 'Analysis timed out while waiting for the AI service. Please try again.',
     UPSTREAM_MODEL_ERROR: 'The AI analysis service encountered an error. Please retry shortly.',
     INVALID_MODEL_JSON: 'The AI returned an invalid non-JSON response. Please retry.',
@@ -45,7 +48,9 @@ export const SERVER_ERROR_MESSAGES: Record<Language, Record<ServerErrorCode, str
     SERVER_BUSY: 'বিশ্লেষণ সেবাটি বর্তমানে একসাথে অনেকগুলো অনুরোধ প্রক্রিয়া করছে। কয়েক সেকেন্ড পর আবার চেষ্টা করুন।',
     MISSING_API_KEY: 'সার্ভারে GEMINI_API_KEY কনফিগার করা হয়নি।',
     UPSTREAM_AUTH: 'সার্ভারের API কী প্রত্যাখ্যাত হয়েছে অথবা প্রয়োজনীয় অনুমতি নেই।',
-    UPSTREAM_RATE_LIMIT: 'AI সেবা সাময়িকভাবে সীমিত আছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+    UPSTREAM_RATE_LIMIT: 'AI সেবা সাময়িকভাবে সীমিত আছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।',
+    UPSTREAM_QUOTA_EXHAUSTED:
+      'সার্ভারের Gemini API ব্যবহারের কোটা (যেমন ফ্রি টিয়ারের দৈনিক সীমা) শেষ হয়ে গেছে। কোটা রিসেট হওয়ার পর চেষ্টা করুন অথবা API টিয়ার আপগ্রেড করুন। URL যাচাই টুলটি সচল আছে।',
     UPSTREAM_TIMEOUT: 'AI সেবার উত্তরের জন্য অপেক্ষা করার সময় শেষ হয়ে গেছে। আবার চেষ্টা করুন।',
     UPSTREAM_MODEL_ERROR: 'AI বিশ্লেষণ সেবায় একটি ত্রুটি ঘটেছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
     INVALID_MODEL_JSON: 'AI বৈধ JSON উত্তর দেয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
@@ -62,7 +67,9 @@ export const SERVER_ERROR_MESSAGES: Record<Language, Record<ServerErrorCode, str
     SERVER_BUSY: 'تجزیہ سروس اس وقت بیک وقت بہت سی درخواستیں سنبھال رہی ہے۔ چند سیکنڈ بعد دوبارہ کوشش کریں۔',
     MISSING_API_KEY: 'سرور پر GEMINI_API_KEY ترتیب نہیں دی گئی ہے۔',
     UPSTREAM_AUTH: 'سرور کی API کلید مسترد کر دی گئی یا اسے اجازت نہیں ہے۔',
-    UPSTREAM_RATE_LIMIT: 'AI سروس عارضی طور پر مصروف ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔',
+    UPSTREAM_RATE_LIMIT: 'AI سروس عارضی طور پر محدود ہے۔ تھوڑی دیر انتظار کر کے دوبارہ کوشش کریں۔',
+    UPSTREAM_QUOTA_EXHAUSTED:
+      'سرور کا Gemini API استعمال کوٹہ (مثلاً فری ٹیئر کی یومیہ حد) مکمل ہو گیا ہے۔ کوٹہ ری سیٹ ہونے کے بعد کوشش کریں یا API ٹیئر اپ گریڈ کریں۔ URL چیک ٹول مکمل فعال ہے۔',
     UPSTREAM_TIMEOUT: 'AI سروس کے جواب کا وقت ختم ہو گیا۔ براہِ کرم دوبارہ کوشش کریں۔',
     UPSTREAM_MODEL_ERROR: 'AI تجزیہ سروس میں خرابی آئی ہے۔ براہِ کرم دوبارہ کوشش کریں۔',
     INVALID_MODEL_JSON: 'AI نے درست JSON جواب نہیں دیا۔ براہِ کرم دوبارہ کوشش کریں۔',
