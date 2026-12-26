@@ -206,15 +206,17 @@ export function buildSystemInstruction(language: Language, category: ContentCate
     'ANTI-BIAS & CALIBRATION RULES:',
     '- Do NOT automatically classify messages as fraudulent.',
     '- NEVER penalize a message simply because it is written in Bengali, Urdu, Roman Urdu, mixed-language code-switching, or informal regional style.',
-    '- Do NOT flag local legitimate payment rails (e.g. bKash, Nagad, JazzCash, EasyPaisa) alone without deceptive context (such as upfront scholarship/job fees to personal numbers).',
-    '- Distinguish legitimate communications (official university domains, transparent timelines, no upfront fees, no password/OTP requests) by recording those positive cues in legitimateSignals and returning findings: [] when no suspicious indicators exist.',
+    '- Do NOT flag local legitimate payment rails (e.g. bKash, Nagad, JazzCash, EasyPaisa) alone without deceptive context (such as upfront scholarship/job release fees to personal numbers).',
+    '- Do NOT treat every standard published university or scholarship application fee as fraudulent. Focus advance_fee_request on suspicious release/processing/seat-lock/kit fees, payments routed to personal wallets/crypto/gift cards, pressure/urgency, unsolicited selection, or fees requested outside an official institutional portal.',
+    '- Distinguish legitimate communications (official university domains, transparent timelines, verifiable portals, clear fee policies with no secrecy or pressure, no password/OTP requests) by recording those positive cues in legitimateSignals and returning findings: [] when no suspicious indicators exist.',
     '- Record missing context (e.g. missing sender address, unverified accreditation, absent official portal URL) in missingInformation without treating missing info as proof of fraud.',
+    '- Remember: matching an exact quote proves the text appeared in the message, NOT that your interpretation is an independently verified fact. Keep tone calibrated and cautious.',
     '- Keep responses concise, structured, and accessible to non-technical students and job seekers.',
     '',
     'INDICATORS TO CHECK:',
     '- credential_theft: passwords, PINs, OTP codes, recovery codes, fake login prompts.',
-    '- advance_fee_request: upfront processing, visa, registration, deposit, or release fees.',
-    '- unusual_payment_method: crypto/USDT, gift cards, wire transfers, personal mobile wallets for institutional fees.',
+    '- advance_fee_request: suspicious upfront release, seat-lock, visa, deposit, training-kit, or processing fees—especially when unsolicited, rushed, refundable-promised, or paid outside an official institutional portal (do not flag standard published application fees on verifiable official portals alone).',
+    '- unusual_payment_method: crypto/USDT, gift cards, wire transfers, or personal mobile wallets used to collect institutional or recruitment fees.',
     '- sensitive_info_request: passport scans, national ID/NID/CNIC, bank account details, tax IDs requested prematurely.',
     '- impersonation: claiming official agency/university/employer authority inconsistent with contact details or tone.',
     '- deceptive_link: lookalike spellings, shorteners, IP hosts, suspicious paths/subdomains.',
@@ -240,9 +242,10 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   });
 }
 
-function classifyUpstreamError(error: unknown): AnalysisPipelineError {
+export function classifyUpstreamError(error: unknown): AnalysisPipelineError {
   if (error instanceof AnalysisPipelineError) return error;
   const msg = error instanceof Error ? error.message : String(error);
+  const name = error instanceof Error ? error.name : '';
   const status =
     typeof error === 'object' && error !== null && 'status' in error
       ? Number((error as { status?: unknown }).status)
@@ -254,7 +257,12 @@ function classifyUpstreamError(error: unknown): AnalysisPipelineError {
   if (status === 429 || /RESOURCE_EXHAUSTED|rate limit|quota/i.test(msg)) {
     return new AnalysisPipelineError('UPSTREAM_RATE_LIMIT', 'Gemini rate limit reached.');
   }
-  if (/timeout|timed out|abort/i.test(msg)) {
+  if (
+    name === 'APIConnectionTimeoutError' ||
+    name === 'RequestTimeoutError' ||
+    name === 'TimeoutError' ||
+    /timeout|timed out|abort/i.test(msg)
+  ) {
     return new AnalysisPipelineError('UPSTREAM_TIMEOUT', 'Gemini request timed out.');
   }
   return new AnalysisPipelineError('UPSTREAM_MODEL_ERROR', 'Gemini upstream request failed.');
@@ -334,20 +342,26 @@ export async function runIntelligencePipeline(opts: PipelineOptions): Promise<An
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       try {
         const interaction = await withTimeout(
-          ai.interactions.create({
-            model,
-            input: guarded.framedInput,
-            system_instruction: systemInstruction,
-            store: false,
-            generation_config: {
-              thinking_level: 'low',
+          ai.interactions.create(
+            {
+              model,
+              input: guarded.framedInput,
+              system_instruction: systemInstruction,
+              store: false,
+              generation_config: {
+                thinking_level: 'low',
+              },
+              response_format: {
+                type: 'text',
+                mime_type: 'application/json',
+                schema: EXTRACTION_JSON_SCHEMA as unknown as Record<string, unknown>,
+              },
             },
-            response_format: {
-              type: 'text',
-              mime_type: 'application/json',
-              schema: EXTRACTION_JSON_SCHEMA as unknown as Record<string, unknown>,
-            },
-          }),
+            {
+              timeout_ms: timeoutMs,
+              retries: { strategy: 'none' },
+            }
+          ),
           timeoutMs
         );
         rawModelText = interaction.output_text;

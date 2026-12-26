@@ -35,10 +35,11 @@ export const INDICATOR_RULES: Record<IndicatorType, IndicatorRule> = {
   },
   advance_fee_request: {
     type: 'advance_fee_request',
-    label: 'Advance Fee Request',
+    label: 'Suspicious Advance Fee Request',
     family: 'financial_extraction',
     baseWeight: 28,
-    description: 'Demands upfront processing, registration, visa, training, or release fees.',
+    description:
+      'Demands deceptive upfront release, seat-lock, visa, or onboarding fees (especially via personal channels, secrecy, or pressure) — not standard published university application fees on official portals.',
   },
   unusual_payment_method: {
     type: 'unusual_payment_method',

@@ -7,6 +7,7 @@ export type ServerErrorCode =
   | 'PAYLOAD_TOO_LARGE'
   | 'MALFORMED_JSON'
   | 'RATE_LIMITED'
+  | 'SERVER_BUSY'
   | 'MISSING_API_KEY'
   | 'UPSTREAM_AUTH'
   | 'UPSTREAM_RATE_LIMIT'
@@ -24,6 +25,7 @@ export const SERVER_ERROR_MESSAGES: Record<Language, Record<ServerErrorCode, str
     PAYLOAD_TOO_LARGE: 'Request body exceeds the maximum allowed size.',
     MALFORMED_JSON: 'Malformed JSON request body.',
     RATE_LIMITED: 'Too many requests. Please wait a minute before analyzing again.',
+    SERVER_BUSY: 'The analysis service is currently handling too many simultaneous requests. Please retry in a few seconds.',
     MISSING_API_KEY: 'GEMINI_API_KEY is not configured on the server.',
     UPSTREAM_AUTH: 'The server API key was rejected or lacks permission.',
     UPSTREAM_RATE_LIMIT: 'The AI service is temporarily rate-limited. Please retry shortly.',
@@ -40,6 +42,7 @@ export const SERVER_ERROR_MESSAGES: Record<Language, Record<ServerErrorCode, str
     PAYLOAD_TOO_LARGE: 'অনুরোধের আকার অনুমোদিত সীমার চেয়ে বড়।',
     MALFORMED_JSON: 'JSON অনুরোধটি সঠিক ফরম্যাটে নেই।',
     RATE_LIMITED: 'অনেক বেশি অনুরোধ পাঠানো হয়েছে। আবার চেষ্টা করার আগে এক মিনিট অপেক্ষা করুন।',
+    SERVER_BUSY: 'বিশ্লেষণ সেবাটি বর্তমানে একসাথে অনেকগুলো অনুরোধ প্রক্রিয়া করছে। কয়েক সেকেন্ড পর আবার চেষ্টা করুন।',
     MISSING_API_KEY: 'সার্ভারে GEMINI_API_KEY কনফিগার করা হয়নি।',
     UPSTREAM_AUTH: 'সার্ভারের API কী প্রত্যাখ্যাত হয়েছে অথবা প্রয়োজনীয় অনুমতি নেই।',
     UPSTREAM_RATE_LIMIT: 'AI সেবা সাময়িকভাবে সীমিত আছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
@@ -56,6 +59,7 @@ export const SERVER_ERROR_MESSAGES: Record<Language, Record<ServerErrorCode, str
     PAYLOAD_TOO_LARGE: 'درخواست کا حجم مقررہ حد سے زیادہ ہے۔',
     MALFORMED_JSON: 'JSON درخواست کا فارمیٹ درست نہیں ہے۔',
     RATE_LIMITED: 'بہت زیادہ درخواستیں موصول ہوئیں۔ دوبارہ کوشش سے پہلے ایک منٹ انتظار کریں۔',
+    SERVER_BUSY: 'تجزیہ سروس اس وقت بیک وقت بہت سی درخواستیں سنبھال رہی ہے۔ چند سیکنڈ بعد دوبارہ کوشش کریں۔',
     MISSING_API_KEY: 'سرور پر GEMINI_API_KEY ترتیب نہیں دی گئی ہے۔',
     UPSTREAM_AUTH: 'سرور کی API کلید مسترد کر دی گئی یا اسے اجازت نہیں ہے۔',
     UPSTREAM_RATE_LIMIT: 'AI سروس عارضی طور پر مصروف ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔',
@@ -79,9 +83,9 @@ export function getServerErrorMessage(language: Language, code: ServerErrorCode)
 }
 
 export const RISK_DISCLAIMERS: Record<Language, string> = {
-  en: 'This heuristic score (0–100) reflects weighted evidence-backed risk indicators calculated by deterministic rules. It is NOT a statistical probability of fraud and does not replace independent verification.',
-  bn: 'এই হিউরিস্টিক স্কোর (০–১০০) নির্ধারিত নিয়মে গণনাকৃত প্রমাণভিত্তিক ঝুঁকি সূচকের প্রতিফলন। এটি প্রতারণার পরিসংখ্যানগত সম্ভাবনা নয় এবং স্বাধীন যাচাইয়ের বিকল্প নয়।',
-  ur: 'یہ ہیورسٹک اسکور (0–100) متعین اصولوں کے تحت شواہد پر مبنی خطرے کی علامات کو ظاہر کرتا ہے۔ یہ دھوکہ دہی کا شماریاتی امکان نہیں ہے اور آزاد تصدیق کا متبادل نہیں ہے۔',
+  en: 'This heuristic score (0–100) is calculated deterministically from model-extracted, quote-grounded indicators. Matching a quote confirms the text appears in your message—it does not independently verify factual truth or represent a statistically calibrated probability of fraud.',
+  bn: 'এই হিউরিস্টিক স্কোর (০–১০০) AI-আহৃত ও উদ্ধৃতি-সমর্থিত সূচক থেকে নির্ধারিত নিয়মে গণনা করা হয়। কোনো উদ্ধৃতি মেলা মানে লেখাটি আপনার বার্তায় আছে—এটি তথ্যের বাস্তব সত্যতা প্রমাণ করে না এবং প্রতারণার পরিসংখ্যানগত সম্ভাবনা নয়।',
+  ur: 'یہ ہیورسٹک اسکور (0–100) ماڈل کے نکالے گئے اور اقتباس سے منسلک اشاروں پر متعین اصولوں سے شمار کیا جاتا ہے۔ اقتباس کا میل کھانا صرف اس بات کی تصدیق ہے کہ وہ الفاظ پیغام میں موجود ہیں—یہ حقیقی سچائی کی آزاد تصدیق یا دھوکہ دہی کا شماریاتی امکان نہیں ہے۔',
 };
 
 export const RISK_LEVEL_REASONS: Record<Language, Record<RiskLevel, string>> = {

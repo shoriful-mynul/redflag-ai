@@ -105,6 +105,38 @@ describe('urlAnalyzer static checks', () => {
     assert.ok(short.indicators.some((i) => i.title.toLowerCase().includes('shortener')));
   });
 
+  it('parses regional multi-part public suffixes accurately via tldts', () => {
+    const au = analyzeUrlStatically('https://portal.university.com.au/apply', 'en');
+    assert.equal(au.components.registeredDomain, 'university.com.au');
+    assert.equal(au.components.subdomain, 'portal');
+    assert.equal(au.components.tld, 'com.au');
+
+    const nz = analyzeUrlStatically('https://jobs.example.co.nz/careers', 'en');
+    assert.equal(nz.components.registeredDomain, 'example.co.nz');
+    assert.equal(nz.components.subdomain, 'jobs');
+    assert.equal(nz.components.tld, 'co.nz');
+
+    const za = analyzeUrlStatically('https://a.b.company.co.za/info', 'en');
+    assert.equal(za.components.registeredDomain, 'company.co.za');
+    assert.equal(za.components.subdomain, 'a.b');
+    assert.equal(za.components.tld, 'co.za');
+    assert.equal(za.metrics.subdomainDepth, 2);
+
+    const bd = analyzeUrlStatically('https://verify.bank.com.bd/status', 'en');
+    assert.equal(bd.components.registeredDomain, 'bank.com.bd');
+    assert.equal(bd.components.subdomain, 'verify');
+    assert.equal(bd.components.tld, 'com.bd');
+
+    const pk = analyzeUrlStatically('https://admissions.campus.edu.pk/scholarships', 'en');
+    assert.equal(pk.components.registeredDomain, 'campus.edu.pk');
+    assert.equal(pk.components.subdomain, 'admissions');
+    assert.equal(pk.components.tld, 'edu.pk');
+
+    const spoof = analyzeUrlStatically('https://google.com.au.evil-collect.co.za/signin', 'en');
+    assert.equal(spoof.components.registeredDomain, 'evil-collect.co.za');
+    assert.ok(spoof.indicators.some((i) => i.category === 'impersonation'));
+  });
+
   it('extracts unique HTTP/HTTPS URLs with trailing punctuation trimmed', () => {
     const text =
       'Check https://example.org/apply, also https://example.org/apply. Backup: http://bit.ly/abc!';

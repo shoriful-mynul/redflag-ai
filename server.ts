@@ -11,6 +11,12 @@ import {
   runIntelligencePipeline,
 } from './server/geminiAnalyzer.ts';
 import { getServerErrorMessage, resolveLanguage } from './server/i18n.ts';
+import {
+  ConcurrencyGate,
+  parsePositiveIntEnv,
+  resolveTrustProxy,
+  SlidingWindowRateLimiter,
+} from './server/security.ts';
 import { analyzeUrlStatically } from './server/urlAnalyzer.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -20,7 +26,8 @@ const PORT = Number(process.env.PORT ?? 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 
 const app = express();
-app.set('trust proxy', true);
+// Never blindly trust all forwarded headers. Defaults to 1 hop in production and false in dev.
+app.set('trust proxy', resolveTrustProxy(process.env.TRUST_PROXY, process.env.NODE_ENV));
 app.disable('x-powered-by');
 
 // Safe HTTP response headers (do not set X-Frame-Options: DENY since AI Studio renders in an iframe)
@@ -58,51 +65,64 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   next(err);
 });
 
-// In-memory sliding-window IP rate limiter (single-instance MVP)
-function createRateLimiter(maxRequests: number, windowMs: number) {
-  const buckets = new Map<string, number[]>();
+const analyzeRateLimitPerMin = parsePositiveIntEnv(process.env.ANALYZE_RATE_LIMIT_PER_MIN, 20, 1, 1000);
+const globalAnalyzeLimitPerMin = parsePositiveIntEnv(process.env.GLOBAL_ANALYZE_LIMIT_PER_MIN, 120, 1, 10_000);
+const urlRateLimitPerMin = parsePositiveIntEnv(process.env.URL_RATE_LIMIT_PER_MIN, 45, 1, 5000);
+const maxConcurrentAnalyses = parsePositiveIntEnv(process.env.MAX_CONCURRENT_ANALYSES, 6, 1, 100);
 
-  const cleanup = setInterval(() => {
-    const cutoff = Date.now() - windowMs;
-    for (const [ip, hits] of buckets.entries()) {
-      const fresh = hits.filter((t) => t > cutoff);
-      if (fresh.length === 0) buckets.delete(ip);
-      else buckets.set(ip, fresh);
-    }
-  }, windowMs);
-  cleanup.unref();
+const analyzeLimiter = new SlidingWindowRateLimiter({
+  maxPerKey: analyzeRateLimitPerMin,
+  maxGlobal: globalAnalyzeLimitPerMin,
+  windowMs: 60_000,
+  maxTrackedKeys: 10_000,
+});
 
+const urlLimiter = new SlidingWindowRateLimiter({
+  maxPerKey: urlRateLimitPerMin,
+  windowMs: 60_000,
+  maxTrackedKeys: 10_000,
+});
+
+const analysisGate = new ConcurrencyGate(maxConcurrentAnalyses);
+
+const limiterCleanup = setInterval(() => {
+  analyzeLimiter.prune();
+  urlLimiter.prune();
+}, 60_000);
+limiterCleanup.unref();
+
+function makeRateLimitMiddleware(limiter: SlidingWindowRateLimiter) {
   return (req: Request, res: Response, next: NextFunction) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const now = Date.now();
-    const cutoff = now - windowMs;
-    const recent = (buckets.get(ip) ?? []).filter((t) => t > cutoff);
-    if (recent.length >= maxRequests) {
+    const decision = limiter.check(ip);
+    if (!decision.allowed) {
       const lang = resolveLanguage((req.body as { language?: unknown } | undefined)?.language);
+      res.setHeader('Retry-After', String(decision.retryAfterSeconds));
       res.status(429).json({
         error: getServerErrorMessage(lang, 'RATE_LIMITED'),
         errorCode: 'RATE_LIMITED',
       });
       return;
     }
-    recent.push(now);
-    buckets.set(ip, recent);
+    res.setHeader('X-RateLimit-Remaining', String(decision.remainingIp));
     next();
   };
 }
 
-const analyzeLimiter = createRateLimiter(20, 60_000);
-const urlLimiter = createRateLimiter(45, 60_000);
+const analyzeRateMiddleware = makeRateLimitMiddleware(analyzeLimiter);
+const urlRateMiddleware = makeRateLimitMiddleware(urlLimiter);
 
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
     model: process.env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
+    inFlightAnalyses: analysisGate.inFlight,
+    maxConcurrentAnalyses: analysisGate.limit,
   });
 });
 
-app.post('/api/analyze', analyzeLimiter, async (req, res) => {
+app.post('/api/analyze', analyzeRateMiddleware, async (req, res) => {
   const lang = resolveLanguage((req.body as { language?: unknown } | undefined)?.language);
   const parsed = AnalyzeRequestSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -123,6 +143,17 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
     return;
   }
 
+  const releaseSlot = analysisGate.tryAcquire();
+  if (!releaseSlot) {
+    res.setHeader('Retry-After', '5');
+    res.status(503).json({
+      error: getServerErrorMessage(parsed.data.language, 'SERVER_BUSY'),
+      errorCode: 'SERVER_BUSY',
+    });
+    return;
+  }
+
+  const requestStartMs = Date.now();
   try {
     const result = await runIntelligencePipeline({
       text: parsed.data.text,
@@ -131,8 +162,10 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
     });
     res.json(result);
   } catch (err) {
-    // Log only operational error class/code — never user-submitted text or secrets
+    const durationMs = Date.now() - requestStartMs;
+    // Log only operational error class/code and timing — never user-submitted text or secrets
     if (err instanceof ModelValidationError) {
+      console.error(`[RedFlag API] analyze failed: ${err.code} (${durationMs}ms)`);
       res.status(502).json({
         error: getServerErrorMessage(parsed.data.language, err.code),
         errorCode: err.code,
@@ -147,22 +180,24 @@ app.post('/api/analyze', analyzeLimiter, async (req, res) => {
         UPSTREAM_TIMEOUT: 504,
         UPSTREAM_MODEL_ERROR: 502,
       };
-      console.error(`[RedFlag API] analyze failed: ${err.code}`);
+      console.error(`[RedFlag API] analyze failed: ${err.code} (${durationMs}ms)`);
       res.status(statusMap[err.code] ?? 502).json({
         error: getServerErrorMessage(parsed.data.language, err.code),
         errorCode: err.code,
       });
       return;
     }
-    console.error('[RedFlag API] unexpected analyze error');
+    console.error(`[RedFlag API] unexpected analyze error (${durationMs}ms)`);
     res.status(500).json({
       error: getServerErrorMessage(parsed.data.language, 'INTERNAL_ERROR'),
       errorCode: 'INTERNAL_ERROR',
     });
+  } finally {
+    releaseSlot();
   }
 });
 
-app.post('/api/analyze-url', urlLimiter, (req, res) => {
+app.post('/api/analyze-url', urlRateMiddleware, (req, res) => {
   const lang = resolveLanguage((req.body as { language?: unknown } | undefined)?.language);
   const parsed = AnalyzeUrlRequestSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -203,6 +238,7 @@ async function startServer() {
   });
 
   const shutdown = () => {
+    clearInterval(limiterCleanup);
     server.close(() => {
       process.exit(0);
     });

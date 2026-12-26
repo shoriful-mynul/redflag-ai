@@ -1,3 +1,4 @@
+import { parse as parseDomain } from 'tldts';
 import type {
   Language,
   RiskLevel,
@@ -18,7 +19,7 @@ import {
   URL_RISK_LEVEL_REASONS,
 } from './i18n.ts';
 
-export const URL_METHODOLOGY_VERSION = 'url-v1.1';
+export const URL_METHODOLOGY_VERSION = 'url-v1.2';
 
 const DISALLOWED_SCHEME_RE = /^(javascript|data|vbscript|file|ftp|ftps|blob|chrome|about|mailto|tel|jar|gopher|dict|ldap):/i;
 
@@ -59,29 +60,6 @@ const ABUSED_TLDS = new Set([
   'vip',
 ]);
 
-const MULTI_PART_SUFFIXES = new Set([
-  'co.uk',
-  'ac.uk',
-  'gov.uk',
-  'org.uk',
-  'com.bd',
-  'edu.bd',
-  'gov.bd',
-  'ac.bd',
-  'org.bd',
-  'com.pk',
-  'edu.pk',
-  'gov.pk',
-  'org.pk',
-  'co.in',
-  'gov.in',
-  'ac.in',
-  'edu.au',
-  'gov.au',
-  'com.au',
-  'co.jp',
-  'ne.jp',
-]);
 
 interface WatchedBrand {
   token: string;
@@ -405,17 +383,26 @@ function splitDomain(hostname: string): {
   if (labels.length <= 1) {
     return { subdomain: '', registeredDomain: clean, tld: '', subdomainDepth: 0 };
   }
-  const lastTwo = `${labels[labels.length - 2]}.${labels[labels.length - 1]}`;
-  if (labels.length >= 3 && MULTI_PART_SUFFIXES.has(lastTwo)) {
-    const reg = labels.slice(-3).join('.');
-    const subs = labels.slice(0, -3);
+
+  // Offline Public Suffix List lookup via tldts (no DNS or outbound network requests)
+  const parsed = parseDomain(clean, {
+    allowPrivateDomains: false,
+    detectIp: true,
+    validateHostname: false,
+  });
+
+  if (parsed.domain && parsed.publicSuffix) {
+    const sub = parsed.subdomain ?? '';
+    const subLabels = sub ? sub.split('.').filter(Boolean) : [];
     return {
-      subdomain: subs.join('.'),
-      registeredDomain: reg,
-      tld: lastTwo,
-      subdomainDepth: subs.length,
+      subdomain: sub,
+      registeredDomain: parsed.domain,
+      tld: parsed.publicSuffix,
+      subdomainDepth: subLabels.length,
     };
   }
+
+  // Fallback for unrecognized/custom TLDs (e.g. .local, .test, .internal)
   const reg = labels.slice(-2).join('.');
   const subs = labels.slice(0, -2);
   return {

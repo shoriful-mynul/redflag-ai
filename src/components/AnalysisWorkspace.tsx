@@ -329,6 +329,7 @@ export function AnalysisWorkspace({
             {DEMO_CASES.map((demo) => {
               const Icon = CATEGORY_ICONS[demo.category];
               const isSelected = activeDemoId === demo.id;
+              const isLegit = demo.expectedKind === 'legitimate';
               return (
                 <button
                   key={demo.id}
@@ -337,15 +338,22 @@ export function AnalysisWorkspace({
                   onClick={() => onLoadDemo(demo)}
                   className={`w-full rounded-lg border p-3.5 text-start transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                     isSelected
-                      ? 'border-amber-500/50 bg-amber-500/10'
+                      ? isLegit
+                        ? 'border-emerald-500/50 bg-emerald-500/10'
+                        : 'border-amber-500/50 bg-amber-500/10'
                       : 'border-[#1E2D4A] bg-[#0D1422] hover:border-[#2E436A]'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-xs text-slate-400">
-                    <Icon className="h-3.5 w-3.5 text-red-400 shrink-0" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${isLegit ? 'text-emerald-400' : 'text-red-400'}`}
+                      aria-hidden="true"
+                    />
                     <span className="truncate">{t.categories[demo.category]}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-amber-400 shrink-0">{t.hero.fictionalBadge}</span>
+                    <span className={isLegit ? 'text-emerald-400 shrink-0' : 'text-amber-400 shrink-0'}>
+                      {isLegit ? t.hero.legitimateBadge : t.hero.fictionalBadge}
+                    </span>
                   </div>
                   <div className="mt-1.5 text-sm font-semibold text-slate-100">
                     {demo.label[language]}

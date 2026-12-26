@@ -23,19 +23,19 @@ export const SAFETY_TOPICS: SafetyTopic[] = [
     },
     warningSigns: {
       en: [
-        'Requests an upfront processing, allocation, visa, or refundable release fee.',
+        'Requests an unexpected release, seat-lock, visa, or refundable "processing" fee outside an official institutional portal.',
         'Claims you won or were selected without submitting an application or interview.',
         'Uses free webmail (@gmail.com) or WhatsApp instead of an official .edu / .org domain.',
         'Pushes you to pay quickly or keep the award secret from your university.',
       ],
       bn: [
-        'অগ্রিম প্রসেসিং, সিট বুকিং, ভিসা বা ফেরতযোগ্য ফি দাবি করে।',
+        'অফিসিয়াল প্রাতিষ্ঠানিক পোর্টালের বাইরে অপ্রত্যাশিত সিট বুকিং, ভিসা বা ফেরতযোগ্য "প্রসেসিং" ফি দাবি করে।',
         'আবেদন বা ইন্টারভিউ ছাড়াই নির্বাচিত হওয়ার দাবি করে।',
         'অফিসিয়াল .edu বা .org ডোমেইনের বদলে Gmail বা WhatsApp ব্যবহার করে।',
         'দ্রুত টাকা পাঠাতে বা বিশ্ববিদ্যালয়কে না জানাতে চাপ দেয়।',
       ],
       ur: [
-        'پیشگی پروسیسنگ، سیٹ بُکنگ، ویزا یا قابلِ واپسی فیس مانگی جاتی ہے۔',
+        'آفیشل ادارہ جاتی پورٹل سے باہر غیر متوقع سیٹ بُکنگ، ویزا یا قابلِ واپسی "پروسیسنگ" فیس مانگی جاتی ہے۔',
         'درخواست یا انٹرویو دیے بغیر منتخب ہونے کا دعویٰ کیا جاتا ہے۔',
         'سرکاری ڈومین کے بجائے Gmail یا WhatsApp پر رابطہ کیا جاتا ہے۔',
         'فوری ادائیگی کرنے یا یونیورسٹی سے بات چھپانے پر زور دیا جاتا ہے۔',
@@ -44,19 +44,19 @@ export const SAFETY_TOPICS: SafetyTopic[] = [
     checklist: {
       en: [
         'Search the scholarship name independently and open only its official portal.',
-        'Confirm whether any legitimate fee is ever billed to a personal wallet or crypto address.',
+        'Distinguish published university application fees on official portals from suspicious release fees or personal-wallet/crypto requests.',
         'Check the sender email domain carefully for misspelled or extra words.',
         'Ask your university financial aid office before sharing passport scans.',
       ],
       bn: [
         'স্কলারশিপের নাম নিজে সার্চ করে কেবল অফিসিয়াল ওয়েবসাইট খুলুন।',
-        'কোনো বৈধ প্রতিষ্ঠান কখনো ব্যক্তিগত ওয়ালেট বা ক্রিপ্টোতে ফি নেয় কি না যাচাই করুন।',
+        'অফিসিয়াল পোর্টালে প্রকাশিত সাধারণ আবেদন ফিকে সন্দেহজনক রিলিজ ফি বা ব্যক্তিগত ওয়ালেট/ক্রিপ্টো দাবির থেকে আলাদা করে দেখুন।',
         'প্রেরকের ইমেইল ডোমেইনের বানান সাবধানে মিলিয়ে দেখুন।',
         'পাসপোর্ট স্ক্যান পাঠানোর আগে বিশ্ববিদ্যালয়ের আর্থিক সহায়তা অফিসে জিজ্ঞাসা করুন।',
       ],
       ur: [
         'اسکالرشپ کا نام خود تلاش کریں اور صرف سرکاری ویب سائٹ کھولیں۔',
-        'تصدیق کریں کہ کیا کوئی مستند ادارہ کبھی ذاتی والیٹ یا کرپٹو میں فیس لیتا ہے۔',
+        'آفیشل پورٹل پر شائع شدہ عام درخواست فیس اور مشکوک ریلیز فیس یا ذاتی والیٹ/کرپٹو مطالبات میں فرق کریں۔',
         'بھیجنے والے کے ای میل ڈومین کے ہجے غور سے چیک کریں۔',
         'پاسپورٹ اسکین بھیجنے سے پہلے اپنی یونیورسٹی آفس سے مشورہ کریں۔',
       ],

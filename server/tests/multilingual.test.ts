@@ -54,8 +54,11 @@ describe('multilingual parity & integrity', () => {
     }
   });
 
-  it('provides localized demo cases and safety topics for en, bn, and ur', () => {
-    assert.equal(DEMO_CASES.length, 3);
+  it('provides localized demo cases (3 suspicious + 1 legitimate) and safety topics for en, bn, and ur', () => {
+    assert.equal(DEMO_CASES.length, 4);
+    assert.equal(DEMO_CASES.filter((d) => d.expectedKind === 'suspicious').length, 3);
+    assert.equal(DEMO_CASES.filter((d) => d.expectedKind === 'legitimate').length, 1);
+
     for (const demo of DEMO_CASES) {
       for (const lang of ['en', 'bn', 'ur'] as const) {
         assert.ok(demo.label[lang].length > 0);
@@ -73,6 +76,15 @@ describe('multilingual parity & integrity', () => {
         assert.ok(topic.checklist[lang].length >= 2);
       }
     }
+  });
+
+  it('discloses Google Gemini processing and avoids claiming quote matching equals factual verification', () => {
+    for (const lang of ['en', 'bn', 'ur'] as const) {
+      assert.ok(I18N[lang].workspace.privacyNote.includes('Google Gemini'));
+      assert.ok(I18N[lang].about.privacyItems.some((item) => item.includes('Google Gemini')));
+    }
+    assert.equal(I18N.en.results.auditFacts.toLowerCase().includes('verified fact'), false);
+    assert.equal(I18N.en.hero.pillars.some((p) => p.body.toLowerCase().includes('never logged or stored')), false);
   });
 
   it('provides localized server error and URL disclaimer messages for en, bn, and ur', () => {

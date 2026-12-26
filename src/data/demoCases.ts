@@ -3,6 +3,7 @@ import type { ContentCategory, Language } from '../../shared/types.ts';
 export interface DemoCase {
   id: string;
   category: ContentCategory;
+  expectedKind?: 'suspicious' | 'legitimate';
   label: Record<Language, string>;
   description: Record<Language, string>;
   text: Record<Language, string>;
@@ -12,6 +13,7 @@ export const DEMO_CASES: DemoCase[] = [
   {
     id: 'scholarship-fraud',
     category: 'scholarship',
+    expectedKind: 'suspicious',
     label: {
       en: 'Suspicious Scholarship Offer',
       bn: 'সন্দেহজনক স্কলারশিপ অফার',
@@ -49,6 +51,7 @@ Claim portal: http://fulbright-verify-award.xyz/release-fee?token=77a9`,
   {
     id: 'fake-internship',
     category: 'internship_job',
+    expectedKind: 'suspicious',
     label: {
       en: 'Fake Internship Advertisement',
       bn: 'ভুয়া ইন্টার্নশিপ বিজ্ঞপ্তি',
@@ -83,6 +86,7 @@ Contact HR Coordinator on Telegram @hr_fasttrack_2027 right now — only 2 slots
   {
     id: 'phishing-sms',
     category: 'email_sms',
+    expectedKind: 'suspicious',
     label: {
       en: 'Phishing Message',
       bn: 'ফিশিং বার্তা',
@@ -112,6 +116,59 @@ https://micros0ft-login-verify.top/secure-portal/signin?redirect=http://198.51.1
 https://micros0ft-login-verify.top/secure-portal/signin?redirect=http://198.51.100.77/collect
 
 فوری کارروائی نہ کرنے پر آپ کی تمام تعلیمی ای میلز اور فائلیں ضائع ہو جائیں گی۔`,
+    },
+  },
+  {
+    id: 'legitimate-scholarship',
+    category: 'scholarship',
+    expectedKind: 'legitimate',
+    label: {
+      en: 'Legitimate Scholarship Notice',
+      bn: 'বৈধ স্কলারশিপ বিজ্ঞপ্তি',
+      ur: 'مستند اسکالرشپ نوٹس',
+    },
+    description: {
+      en: 'Fictional low-risk baseline with transparent timelines, an official portal, and no pressure — still worth verifying independently.',
+      bn: 'স্বচ্ছ সময়সীমা, অফিসিয়াল পোর্টাল ও চাপমুক্ত শর্তযুক্ত কাল্পনিক উদাহরণ—কম ঝুঁকি হলেও স্বাধীন যাচাই জরুরি।',
+      ur: 'شفاف آخری تاریخ، آفیشل پورٹل اور دباؤ کے بغیر فرضی مثال—کم خطرے کے باوجود آزادانہ تصدیق ضروری ہے۔',
+    },
+    text: {
+      en: `Subject: Applications Open — Northbridge University Graduate Research Fellowship (Fall 2027)
+
+Dear Prospective Applicants,
+
+Northbridge University is now accepting applications for the Graduate Research Fellowship for the Fall 2027 academic term. Shortlisted candidates will be invited for a faculty panel interview in April 2027.
+
+Application deadline: March 15, 2027 at 5:00 PM UTC.
+How to apply: Submit your academic transcript, statement of purpose, and two faculty reference letters strictly through the official graduate admissions portal at https://admissions.northbridge.edu/fellowships/2027.
+
+Standard published university application fee: $25 (fee waivers are available for eligible low-income applicants inside the portal; never send payments to personal accounts, wire transfers, or third-party messaging apps). We will never ask for your email password or OTP codes.
+
+For questions, please contact graduate.fellowships@northbridge.edu or visit our financial aid office directory on the university website.`,
+      bn: `বিষয়: আবেদন শুরু — নর্থব্রিজ ইউনিভার্সিটি গ্র্যাজুয়েট রিসার্চ ফেলোশিপ (ফল ২০২৭)
+
+প্রিয় আগ্রহী আবেদনকারীরা,
+
+নর্থব্রিজ ইউনিভার্সিটি ফল ২০২৭ শিক্ষাবর্ষের গ্র্যাজুয়েট রিসার্চ ফেলোশিপের জন্য আবেদন গ্রহণ শুরু করেছে। বাছাইকৃত প্রার্থীদের এপ্রিল ২০২৭-এ শিক্ষক প্যানেলের ইন্টারভিউয়ের জন্য ডাকা হবে।
+
+আবেদনের শেষ তারিখ: ১৫ মার্চ ২০২৭, বিকাল ৫:০০ (UTC)।
+আবেদনের নিয়ম: আপনার অ্যাকাডেমিক ট্রান্সক্রিপ্ট, স্টেটমেন্ট অব পারপাস এবং দুটি শিক্ষকের রেফারেন্স লেটার কেবল অফিসিয়াল পোর্টাল https://admissions.northbridge.edu/fellowships/2027-এর মাধ্যমে জমা দিন।
+
+প্রকাশিত সাধারণ বিশ্ববিদ্যালয় আবেদন ফি: ২৫ ডলার (যোগ্য আবেদনকারীদের জন্য পোর্টালের ভেতরেই ফি মওকুফের সুযোগ রয়েছে; কখনো ব্যক্তিগত অ্যাকাউন্ট বা মেসেজিং অ্যাপে টাকা পাঠাবেন না)। আমরা কখনো আপনার ইমেইল পাসওয়ার্ড বা OTP কোড চাইব না।
+
+প্রশ্নের জন্য যোগাযোগ করুন: graduate.fellowships@northbridge.edu অথবা বিশ্ববিদ্যালয়ের ওয়েবসাইটে আর্থিক সহায়তা অফিসের ঠিকানা দেখুন।`,
+      ur: `موضوع: درخواستیں کھلی ہیں — نارتھ برج یونیورسٹی گریجویٹ ریسرچ فیلوشپ (خزاں 2027)
+
+محترم امیدواران،
+
+نارتھ برج یونیورسٹی خزاں 2027 کے تعلیمی سیشن کے لیے گریجویٹ ریسرچ فیلوشپ کی درخواستیں وصول کر رہی ہے۔ شارٹ لسٹ ہونے والے امیدواروں کو اپریل 2027 میں فیکلٹی پینل انٹرویو کے لیے مدعو کیا جائے گا۔
+
+آخری تاریخ: 15 مارچ 2027، شام 5:00 بجے (UTC)۔
+درخواست کا طریقہ: اپنے تعلیمی ٹرانسکرپٹ، اسٹیٹمنٹ آف پرپز اور دو اساتذہ کے ریفرنس لیٹرز صرف آفیشل پورٹل https://admissions.northbridge.edu/fellowships/2027 کے ذریعے جمع کرائیں۔
+
+یونیورسٹی کی شائع شدہ عام درخواست فیس: 25 ڈالر (مستحق امیدواروں کے لیے پورٹل کے اندر فیس معافی دستیاب ہے؛ کبھی بھی ذاتی اکاؤنٹس یا میسجنگ ایپس پر رقم نہ بھیجیں)۔ ہم کبھی آپ کا ای میل پاس ورڈ یا OTP کوڈ طلب نہیں کریں گے۔
+
+مزید معلومات کے لیے graduate.fellowships@northbridge.edu پر رابطہ کریں یا یونیورسٹی کی ویب سائٹ پر فنانشل ایڈ آفس ڈائریکٹری ملاحظہ کریں۔`,
     },
   },
 ];

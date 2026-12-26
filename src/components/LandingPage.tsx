@@ -171,20 +171,26 @@ export function LandingPage({
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             {DEMO_CASES.map((demo) => {
               const Icon = CATEGORY_ICONS[demo.category];
+              const isLegit = demo.expectedKind === 'legitimate';
               return (
                 <article
                   key={demo.id}
                   className="rounded-xl border border-[#1E2D4A] bg-[#0D1422] p-6 flex flex-col justify-between hover:border-[#2C426B] transition-colors"
                 >
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <Icon className="h-3.5 w-3.5 text-red-400 shrink-0" aria-hidden="true" />
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                      <Icon
+                        className={`h-3.5 w-3.5 shrink-0 ${isLegit ? 'text-emerald-400' : 'text-red-400'}`}
+                        aria-hidden="true"
+                      />
                       <span>{t.categories[demo.category]}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="text-amber-400">{t.hero.fictionalBadge}</span>
+                      <span className={isLegit ? 'text-emerald-400' : 'text-amber-400'}>
+                        {isLegit ? t.hero.legitimateBadge : t.hero.fictionalBadge}
+                      </span>
                     </div>
                     <h3 className="mt-3 font-display text-lg font-semibold text-white">
                       {demo.label[language]}
@@ -197,7 +203,11 @@ export function LandingPage({
                   <button
                     type="button"
                     onClick={() => onLoadDemo(demo)}
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#243658] bg-[#111A2C] px-4 py-2.5 text-sm font-medium text-slate-100 hover:border-red-500/60 hover:bg-red-600/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                    className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#243658] bg-[#111A2C] px-4 py-2.5 text-sm font-medium text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                      isLegit
+                        ? 'hover:border-emerald-500/60 hover:bg-emerald-600/10 focus-visible:ring-emerald-500'
+                        : 'hover:border-red-500/60 hover:bg-red-600/10 focus-visible:ring-red-500'
+                    }`}
                   >
                     <span>{t.hero.loadDemo}</span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />

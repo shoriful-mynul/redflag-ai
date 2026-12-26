@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   AnalysisPipelineError,
+  classifyUpstreamError,
   runIntelligencePipeline,
 } from '../geminiAnalyzer.ts';
 import {
@@ -384,5 +385,14 @@ describe('runIntelligencePipeline (offline override)', () => {
         }),
       (err: unknown) => err instanceof AnalysisPipelineError && err.code === 'UPSTREAM_TIMEOUT'
     );
+  });
+
+  it('classifies SDK timeout error names cleanly as UPSTREAM_TIMEOUT', () => {
+    for (const errName of ['APIConnectionTimeoutError', 'RequestTimeoutError', 'TimeoutError']) {
+      const err = new Error('operation cancelled');
+      err.name = errName;
+      const classified = classifyUpstreamError(err);
+      assert.equal(classified.code, 'UPSTREAM_TIMEOUT');
+    }
   });
 });
