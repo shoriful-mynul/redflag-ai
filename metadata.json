@@ -1,0 +1,6 @@
+{
+  "name": "RedFlag AI",
+  "description": "Evidence-first, multilingual digital trust and scam threat intelligence platform. Analyze suspicious messages, scholarship offers, internships, phishing attempts, and URLs with transparent heuristic risk scoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

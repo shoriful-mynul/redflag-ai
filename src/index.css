@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Noto Sans Bengali", "Noto Nastaliq Urdu", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Bengali", "Noto Nastaliq Urdu", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian-950: #070b14;
+  --color-obsidian-900: #0b1120;
+  --color-obsidian-850: #0f172a;
+  --color-obsidian-800: #152036;
+  --color-obsidian-700: #1e2d4a;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #070b14;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #070b14;
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Multilingual script protections */
+html[lang="bn"] body {
+  font-family: "Noto Sans Bengali", "DM Sans", system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4,
+html[lang="bn"] .font-display {
+  font-family: "Noto Sans Bengali", "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: 0 !important;
+}
+
+html[lang="bn"] * {
+  letter-spacing: 0 !important;
+}
+
+html[lang="ur"] body {
+  font-family: "Noto Nastaliq Urdu", "DM Sans", system-ui, sans-serif;
+  line-height: 2.05;
+}
+
+html[lang="ur"] h1,
+html[lang="ur"] h2,
+html[lang="ur"] h3,
+html[lang="ur"] h4,
+html[lang="ur"] .font-display {
+  font-family: "Noto Nastaliq Urdu", "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.85;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+html[lang="ur"] button,
+html[lang="ur"] a,
+html[lang="ur"] label,
+html[lang="ur"] th,
+html[lang="ur"] td {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+html[lang="ur"] input,
+html[lang="ur"] textarea {
+  line-height: 1.85;
+}
+
+/* Keep technical tokens, URLs, and code strictly LTR and monospace */
+.font-mono,
+code,
+pre,
+.ltr-isolate {
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  letter-spacing: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle architectural grid backdrop for hero only */
+.hero-grid-surface {
+  background-image:
+    linear-gradient(to right, rgba(30, 45, 74, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 45, 74, 0.22) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Subtle scanline animation respecting reduced motion */
+@keyframes redflag-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-scan {
+  animation: redflag-scan 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-scan,
+  .animate-spin {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070b14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2d4a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334a73;
+}
+
+/* Print stylesheet for forensic reports */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .print-muted {
+    color: #475569 !important;
+  }
+}
